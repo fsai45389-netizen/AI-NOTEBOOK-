@@ -24,15 +24,28 @@ import {
 // FIREBASE CONFIGURATION
 // Badilisha taarifa hizi kwa zako kutoka Firebase Console.
 
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "WEKA_API_KEY",
-  authDomain: "WEKA_PROJECT_ID.firebaseapp.com",
-  projectId: "WEKA_PROJECT_ID",
-  storageBucket: "WEKA_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "WEKA_SENDER_ID",
-  appId: "WEKA_APP_ID"
+  apiKey: "AIzaSyCUm7ruK__v_WO2gCBQqFOtPLJkbhBzbIg",
+  authDomain: "ai-notebook-11101.firebaseapp.com",
+  projectId: "ai-notebook-11101",
+  storageBucket: "ai-notebook-11101.firebasestorage.app",
+  messagingSenderId: "309131298008",
+  appId: "1:309131298008:web:115fb8ede74c18c98683ad",
+  measurementId: "G-WGLHX6JPH5"
 };
 
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
