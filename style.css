@@ -1,0 +1,127 @@
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f4fa;
+  color: #172554;
+  min-height: 100vh;
+}
+
+header {
+  background: #172554;
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h2 {
+  font-size: 20px;
+}
+
+main {
+  max-width: 650px;
+  margin: 35px auto;
+  padding: 15px;
+}
+
+section {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #00000010;
+}
+
+h1 {
+  margin-bottom: 15px;
+}
+
+h2 {
+  margin-bottom: 15px;
+}
+
+p {
+  margin: 12px 0;
+  color: #64748b;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 16px;
+  outline: none;
+}
+
+textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #2563eb;
+}
+
+button {
+  background: #263d91;
+  color: white;
+  border: none;
+  padding: 13px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  margin: 5px 3px;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: 0.8;
+}
+
+#notes {
+  margin-top: 15px;
+}
+
+.note {
+  background: #f1f5f9;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.note h3 {
+  margin-bottom: 10px;
+}
+
+#message {
+  color: #dc2626;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 480px) {
+  main {
+    margin: 15px auto;
+  }
+
+  section {
+    padding: 18px;
+  }
+
+  header h2 {
+    font-size: 17px;
+  }
+}
