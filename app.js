@@ -15,24 +15,14 @@ import {
   addDoc,
   onSnapshot,
   query,
-  orderBy,
+  where,
   deleteDoc,
   doc,
+  setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // FIREBASE CONFIGURATION
-// Badilisha taarifa hizi kwa zako kutoka Firebase Console.
-
-
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyCUm7ruK__v_WO2gCBQqFOtPLJkbhBzbIg",
   authDomain: "ai-notebook-11101.firebaseapp.com",
@@ -43,13 +33,12 @@ const firebaseConfig = {
   measurementId: "G-WGLHX6JPH5"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+// INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// HTML ELEMENTS
 const authSection = document.getElementById("auth");
 const notebookSection = document.getElementById("notebook");
 
@@ -65,6 +54,8 @@ const saveBtn = document.getElementById("save");
 const titleInput = document.getElementById("title");
 const contentInput = document.getElementById("content");
 const notesContainer = document.getElementById("notes");
+
+let unsubscribeNotes = null;
 
 // REGISTER
 registerBtn.addEventListener("click", async () => {
@@ -98,11 +89,20 @@ loginBtn.addEventListener("click", async () => {
 
 // LOGOUT
 logoutBtn.addEventListener("click", async () => {
-  await signOut(auth);
+  try {
+    await signOut(auth);
+  } catch (error) {
+    alert(error.message);
+  }
 });
 
 // CHECK USER
 onAuthStateChanged(auth, (user) => {
+
+  if (unsubscribeNotes) {
+    unsubscribeNotes();
+    unsubscribeNotes = null;
+  }
 
   if (user) {
     authSection.hidden = true;
@@ -125,7 +125,10 @@ saveBtn.addEventListener("click", async () => {
 
   const user = auth.currentUser;
 
-  if (!user) return;
+  if (!user) {
+    alert("Tafadhali ingia kwanza!");
+    return;
+  }
 
   const title = titleInput.value.trim();
   const content = contentInput.value.trim();
@@ -138,9 +141,23 @@ saveBtn.addEventListener("click", async () => {
   saveBtn.disabled = true;
 
   try {
-    await addDoc(
-      collection(db, "users", user.uid, "notes"),
+
+    // CREATE USER DOCUMENT ON FIRST NOTE
+    await setDoc(
+      doc(db, "users", user.uid),
       {
+        uid: user.uid,
+        email: user.email,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    // SAVE NOTE IN TOP-LEVEL NOTES COLLECTION
+    await addDoc(
+      collection(db, "notes"),
+      {
+        userId: user.uid,
         title: title,
         content: content,
         createdAt: serverTimestamp()
@@ -150,13 +167,13 @@ saveBtn.addEventListener("click", async () => {
     titleInput.value = "";
     contentInput.value = "";
 
-    alert("Note imehifadhiwa kwenye Cloud!");
+    alert("Hongera! Note imehifadhiwa kwenye Firebase Cloud.");
 
   } catch (error) {
     alert("Hitilafu: " + error.message);
+  } finally {
+    saveBtn.disabled = false;
   }
-
-  saveBtn.disabled = false;
 
 });
 
@@ -164,50 +181,74 @@ saveBtn.addEventListener("click", async () => {
 function loadNotes(uid) {
 
   const notesQuery = query(
-    collection(db, "users", uid, "notes"),
-    orderBy("createdAt", "desc")
+    collection(db, "notes"),
+    where("userId", "==", uid)
   );
 
-  onSnapshot(notesQuery, (snapshot) => {
+  unsubscribeNotes = onSnapshot(
+    notesQuery,
+    (snapshot) => {
 
-    notesContainer.innerHTML = "";
+      notesContainer.innerHTML = "";
 
-    snapshot.forEach((document) => {
+      const notes = [];
 
-      const note = document.data();
+      snapshot.forEach((document) => {
+        notes.push({
+          id: document.id,
+          ...document.data()
+        });
+      });
 
-      const card = document.createElement("div");
-      card.className = "note";
+      // SORT NEWEST FIRST
+      notes.sort((a, b) => {
+        const timeA = a.createdAt?.toMillis() || 0;
+        const timeB = b.createdAt?.toMillis() || 0;
+        return timeB - timeA;
+      });
 
-      const heading = document.createElement("h3");
-      heading.textContent = note.title || "Bila kichwa";
+      notes.forEach((note) => {
 
-      const paragraph = document.createElement("p");
-      paragraph.textContent = note.content || "";
+        const card = document.createElement("div");
+        card.className = "note";
 
-      const deleteBtn = document.createElement("button");
-      deleteBtn.textContent = "Futa";
+        const heading = document.createElement("h3");
+        heading.textContent = note.title || "Bila kichwa";
 
-      deleteBtn.addEventListener("click", async () => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = note.content || "";
 
-        if (confirm("Una uhakika unataka kufuta note?")) {
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Futa";
 
-          await deleteDoc(
-            doc(db, "users", uid, "notes", document.id)
-          );
+        deleteBtn.addEventListener("click", async () => {
 
-        }
+          if (confirm("Una uhakika unataka kufuta note?")) {
+
+            try {
+              await deleteDoc(
+                doc(db, "notes", note.id)
+              );
+            } catch (error) {
+              alert("Imeshindikana kufuta: " + error.message);
+            }
+
+          }
+
+        });
+
+        card.appendChild(heading);
+        card.appendChild(paragraph);
+        card.appendChild(deleteBtn);
+
+        notesContainer.appendChild(card);
 
       });
 
-      card.appendChild(heading);
-      card.appendChild(paragraph);
-      card.appendChild(deleteBtn);
-
-      notesContainer.appendChild(card);
-
-    });
-
-  });
+    },
+    (error) => {
+      alert("Tatizo la kusoma notes: " + error.message);
+    }
+  );
 
 }
