@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172554">
+<title>AI Notebook</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h2>✦ AI NOTEBOOK</h2>
+  <button id="logout" hidden>Logout</button>
+</header>
+
+<main>
+<section id="auth">
+  <h1>Karibu kwenye AI Notebook</h1>
+  <p>Daftari lako la kidijitali.</p>
+
+  <input id="email" type="email" placeholder="Email yako">
+  <input id="password" type="password" placeholder="Password">
+
+  <button id="login">Ingia</button>
+  <button id="register">Tengeneza Akaunti</button>
+
+  <p id="message"></p>
+</section>
+
+<section id="notebook" hidden>
+  <h1>My Notebook</h1>
+
+  <input id="title" placeholder="Kichwa cha note">
+
+  <textarea id="content" placeholder="Andika taarifa zako hapa..."></textarea>
+
+  <button id="save">Hifadhi Note</button>
+
+  <h2>Notes Zangu</h2>
+  <div id="notes"></div>
+
+  <h2>AI Assistant</h2>
+  <p>AI Assistant itaunganishwa katika hatua inayofuata.</p>
+</section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
