@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Notebook</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#172554">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Notebook">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <style>
 body{font-family:sans-serif;background:#eef2ff;margin:0}
 header{background:#172554;color:white;padding:15px;display:flex;justify-content:space-between}
@@ -13,11 +21,13 @@ button{background:#172554;color:white;border:none;padding:12px 16px;border-radiu
 .note{border:1px solid #ddd;padding:10px;border-radius:8px;margin:10px 0}
 #message{color:red;font-weight:bold}
 #forgot{background:transparent;color:#172554;text-decoration:underline}
+#installBtn{background:#22c55e;display:none}
 </style>
 </head>
 <body>
 <header><h2>✦ AI NOTEBOOK</h2><button id="logout" hidden>Logout</button></header>
 <main>
+<button id="installBtn">📲 Weka App Kwenye Simu</button>
 <section id="auth">
 <h1>Karibu kwenye AI Notebook</h1>
 <input id="email" type="email" placeholder="Email yako">
@@ -35,6 +45,12 @@ button{background:#172554;color:white;border:none;padding:12px 16px;border-radiu
 <h2>Notes Zangu</h2><div id="notes"></div>
 </section>
 </main>
+<script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').style.display='block'; });
+document.getElementById('installBtn').onclick=async()=>{ if(deferredPrompt){ deferredPrompt.prompt(); const r=await deferredPrompt.userChoice; if(r.outcome==='accepted'){ document.getElementById('installBtn').style.display='none'; } deferredPrompt=null; } else { alert('Kwenye Chrome: Bonyeza madoti 3 juu > Add to Home screen / Install app'); } };
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -74,7 +90,6 @@ document.getElementById("login").onclick = async () => {
 };
 
 document.getElementById("forgot").onclick = async () => {
-  alert("Nimebonyezwa! Inatuma email...");
   if(!email.value) return alert("Andika email yako kwanza kwenye sehemu ya email");
   try{ await sendPasswordResetEmail(auth, email.value.trim()); alert("Nimetuma link kwenye Gmail yako: " + email.value + ". Fungua Gmail sasa."); }
   catch(e){ alert("Hitilafu: " + e.message); }
