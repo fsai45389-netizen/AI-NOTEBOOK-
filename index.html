@@ -3,40 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#172554">
 <title>AI Notebook</title>
 <style>
 body{font-family:sans-serif;background:#eef2ff;margin:0}
-header{background:#172554;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
+header{background:#172554;color:white;padding:15px;display:flex;justify-content:space-between}
 main{max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:12px}
 input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 button{background:#172554;color:white;border:none;padding:12px 16px;border-radius:8px;cursor:pointer;margin:5px 5px 5px 0}
 .note{border:1px solid #ddd;padding:10px;border-radius:8px;margin:10px 0}
 #message{color:red;font-weight:bold}
-#forgot{background:transparent;color:#172554;text-decoration:underline;padding:5px}
+#forgot{background:transparent;color:#172554;text-decoration:underline}
 </style>
 </head>
 <body>
 <header><h2>✦ AI NOTEBOOK</h2><button id="logout" hidden>Logout</button></header>
 <main>
 <section id="auth">
-  <h1>Karibu kwenye AI Notebook</h1><p>Daftari lako la kidijitali.</p>
-  <input id="email" type="email" placeholder="Email yako">
-  <input id="password" type="password" placeholder="Password">
-  <button id="login">Ingia</button>
-  <button id="register">Tengeneza Akaunti</button><br>
-  <button id="forgot">Umesahau Password?</button>
-  <p id="message"></p>
+<h1>Karibu kwenye AI Notebook</h1>
+<input id="email" type="email" placeholder="Email yako">
+<input id="password" type="password" placeholder="Password">
+<button id="login">Ingia</button>
+<button id="register">Tengeneza Akaunti</button><br>
+<button id="forgot">Umesahau Password?</button>
+<p id="message"></p>
 </section>
 <section id="notebook" hidden>
-  <h1>My Notebook</h1>
-  <input id="title" placeholder="Kichwa cha note">
-  <textarea id="content" placeholder="Andika taarifa zako hapa..."></textarea>
-  <button id="save">Hifadhi Note</button>
-  <h2>Notes Zangu</h2><div id="notes"></div>
-  <h2>AI Assistant</h2><p>AI Assistant itaunganishwa katika hatua inayofuata.</p>
+<h1>My Notebook</h1>
+<input id="title" placeholder="Kichwa cha note">
+<textarea id="content" placeholder="Andika taarifa zako hapa..."></textarea>
+<button id="save">Hifadhi Note</button>
+<h2>Notes Zangu</h2><div id="notes"></div>
 </section>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, where, deleteDoc, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCUm7ruK__v_WO2gCBQqFOtPLJkbhBzbIg",
+  authDomain: "ai-notebook-11101.firebaseapp.com",
+  projectId: "ai-notebook-11101",
+  storageBucket: "ai-notebook-11101.firebasestorage.app",
+  messagingSenderId: "309131298008",
+  appId: "1:309131298008:web:115fb8ede74c18c98683ad",
+  measurementId: "G-WGLHX6JPH5"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const message = document.getElementById("message");
+const authSection = document.getElementById("auth");
+const notebookSection = document.getElementById("notebook");
+const logoutBtn = document.getElementById("logout");
+const notesContainer = document.getElementById("notes");
+let unsubscribeNotes = null;
+
+document.getElementById("register").onclick = async () => {
+  message.style.color="red"; message.textContent="Inatengeneza...";
+  try{ await createUserWithEmailAndPassword(auth, email.value.trim(), password.value); message.style.color="green"; message.textContent="Akaunti imetengenezwa!"; }
+  catch(e){ if(e.code==="auth/email-already-in-use") message.textContent="Email hii tayari ina akaunti. Bonyeza Ingia."; else if(e.code==="auth/weak-password") message.textContent="Password lazima iwe herufi 6+."; else message.textContent=e.message; }
+};
+
+document.getElementById("login").onclick = async () => {
+  message.style.color="red"; message.textContent="Inaingia...";
+  try{ await signInWithEmailAndPassword(auth, email.value.trim(), password.value); message.textContent="Umeingia!"; }
+  catch(e){ if(e.code==="auth/invalid-credential") message.textContent="Password sio sahihi. Bonyeza Umesahau Password."; else message.textContent=e.message; }
+};
+
+document.getElementById("forgot").onclick = async () => {
+  alert("Nimebonyezwa! Inatuma email...");
+  if(!email.value) return alert("Andika email yako kwanza kwenye sehemu ya email");
+  try{ await sendPasswordResetEmail(auth, email.value.trim()); alert("Nimetuma link kwenye Gmail yako: " + email.value + ". Fungua Gmail sasa."); }
+  catch(e){ alert("Hitilafu: " + e.message); }
+};
+
+logoutBtn.onclick = async () => { await signOut(auth); };
+
+onAuthStateChanged(auth, (user) => {
+  if(unsubscribeNotes){ unsubscribeNotes(); unsubscribeNotes=null; }
+  if(user){ authSection.hidden=true; notebookSection.hidden=false; logoutBtn.hidden=false; loadNotes(user.uid); }
+  else{ authSection.hidden=false; notebookSection.hidden=true; logoutBtn.hidden=true; notesContainer.innerHTML=""; }
+});
+
+document.getElementById("save").onclick = async () => {
+  const user = auth.currentUser; if(!user) return alert("Ingia kwanza");
+  const title=document.getElementById("title").value.trim(); const content=document.getElementById("content").value.trim();
+  if(!title && !content) return alert("Andika note kwanza");
+  try{ await setDoc(doc(db,"users",user.uid),{uid:user.uid,email:user.email,updatedAt:serverTimestamp()},{merge:true}); await addDoc(collection(db,"notes"),{userId:user.uid,title,content,createdAt:serverTimestamp()}); document.getElementById("title").value=""; document.getElementById("content").value=""; alert("Note imehifadhiwa Cloud. Ukipoteza simu, itarudi."); }
+  catch(e){ alert("Hitilafu: "+e.message); }
+};
+
+function loadNotes(uid){
+  const q=query(collection(db,"notes"), where("userId","==",uid));
+  unsubscribeNotes=onSnapshot(q,(snap)=>{
+    notesContainer.innerHTML="";
+    const notes=[]; snap.forEach(d=>notes.push({id:d.id,...d.data()}));
+    notes.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));
+    notes.forEach(n=>{
+      const div=document.createElement("div"); div.className="note";
+      div.innerHTML="<h3>"+(n.title||"")+"</h3><p>"+(n.content||"")+"</p>";
+      const del=document.createElement("button"); del.textContent="Futa";
+      del.onclick=async()=>{ if(confirm("Futa?")) await deleteDoc(doc(db,"notes",n.id)); };
+      div.appendChild(del); notesContainer.appendChild(div);
+    });
+    if(notes.length===0) notesContainer.innerHTML="<p>Hakuna notes bado.</p>";
+  });
+}
+</script>
 </body>
 </html>
