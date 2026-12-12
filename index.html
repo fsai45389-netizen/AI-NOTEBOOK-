@@ -18,53 +18,53 @@
   <link rel="icon" href="./icon-192.png">
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: sans-serif;
-      background: #eef2ff;
+      font-family: Arial, sans-serif;
+      background: #eef1f8;
       margin: 0;
+      color: #202943;
     }
 
     header {
       background: #172554;
       color: white;
-      padding: 15px;
+      padding: 16px 5%;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      min-height: 85px;
+    }
+
+    header h2 {
+      font-size: 24px;
+      margin: 8px 0;
+    }
+
+    header button {
+      background: white;
+      color: #172554;
+      border: none;
+      padding: 11px 17px;
+      border-radius: 8px;
+      font-size: 15px;
     }
 
     main {
-      max-width: 600px;
-      margin: 20px auto;
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-sizing: border-box;
-    }
-
-    input, textarea {
-      width: 100%;
-      padding: 12px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      box-sizing: border-box;
-      font-size: 16px;
-    }
-
-    textarea {
-      min-height: 120px;
-      resize: vertical;
+      width: 94%;
+      max-width: 1000px;
+      margin: 28px auto;
     }
 
     button {
-      background: #172554;
-      color: white;
-      border: none;
-      padding: 12px 16px;
-      border-radius: 8px;
       cursor: pointer;
-      margin: 5px 5px 5px 0;
+      border: none;
+      padding: 13px 19px;
+      border-radius: 9px;
+      font-size: 16px;
     }
 
     button:disabled {
@@ -72,32 +72,236 @@
       cursor: not-allowed;
     }
 
-    .note {
-      border: 1px solid #ddd;
-      padding: 10px;
-      border-radius: 8px;
-      margin: 10px 0;
-      overflow-wrap: anywhere;
+    input, textarea {
+      width: 100%;
+      font-family: Arial, sans-serif;
+      font-size: 17px;
     }
 
-    #message {
-      color: red;
-      font-weight: bold;
+    /* LOGIN PAGE */
+
+    #auth {
+      background: white;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px rgba(20,35,70,0.06);
+    }
+
+    #auth h1 {
+      font-size: 32px;
+      margin-bottom: 30px;
+    }
+
+    #auth input {
+      padding: 17px;
+      margin: 10px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+    }
+
+    #login, #register {
+      background: #172554;
+      color: white;
+      margin-top: 12px;
     }
 
     #forgot {
       background: transparent;
       color: #172554;
       text-decoration: underline;
+      margin-top: 12px;
+    }
+
+    #message {
+      color: red;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    /* NOTEBOOK */
+
+    #notebook {
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px rgba(20,35,70,0.06);
+    }
+
+    .welcome {
+      margin-bottom: 28px;
+    }
+
+    .welcome h1 {
+      font-size: 31px;
+      color: #172554;
+      margin: 5px 0 10px;
+    }
+
+    .welcome p {
+      color: #718096;
+      line-height: 1.6;
+    }
+
+    .editor {
+      background: #fffef9;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    #title {
+      display: block;
+      padding: 22px;
+      font-size: 25px;
+      font-weight: bold;
+      color: #172554;
+      background: #fffef9;
+      border: none;
+      border-bottom: 2px solid #e5e7eb;
+      outline: none;
+    }
+
+    #content {
+      display: block;
+      width: 100%;
+      min-height: 520px;
+      padding: 20px 25px;
+      resize: vertical;
+      border: none;
+      outline: none;
+      color: #26334d;
+      font-size: 18px;
+      line-height: 40px;
+      background-color: #fffef9;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 39px,
+        #dce4f0 40px
+      );
+      background-attachment: local;
+    }
+
+    #content::placeholder {
+      color: #9ca3af;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 17px;
+    }
+
+    #save {
+      background: #172554;
+      color: white;
+      padding: 15px 28px;
+      font-weight: bold;
+    }
+
+    #clear {
+      background: #e5e7eb;
+      color: #334155;
+      padding: 15px 22px;
+    }
+
+    /* SAVED NOTES */
+
+    .saved-heading {
+      margin-top: 45px;
+      padding-bottom: 13px;
+      border-bottom: 2px solid #e5e7eb;
+      color: #172554;
+    }
+
+    .note {
+      background: #fffef9;
+      border: 1px solid #e4e7ee;
+      border-left: 5px solid #334b87;
+      padding: 22px;
+      border-radius: 10px;
+      margin: 18px 0;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+      overflow-wrap: anywhere;
+    }
+
+    .note h3 {
+      font-size: 21px;
+      margin-top: 0;
+      color: #172554;
+    }
+
+    .note p {
+      font-size: 17px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .note button {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 14px;
     }
 
     #installBtn {
       background: #22c55e;
+      color: white;
       display: none;
+      margin-bottom: 15px;
     }
 
     [hidden] {
       display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 14px;
+      }
+
+      header h2 {
+        font-size: 20px;
+      }
+
+      main {
+        width: 96%;
+        margin: 15px auto;
+      }
+
+      #auth {
+        padding: 22px;
+      }
+
+      #notebook {
+        padding: 17px;
+      }
+
+      .welcome h1 {
+        font-size: 27px;
+      }
+
+      #title {
+        font-size: 21px;
+        padding: 18px;
+      }
+
+      #content {
+        min-height: 480px;
+        padding: 18px 15px;
+        font-size: 17px;
+        line-height: 38px;
+        background-image: repeating-linear-gradient(
+          transparent,
+          transparent 37px,
+          #dce4f0 38px
+        );
+      }
+
+      .editor-actions button {
+        flex: 1;
+      }
     }
   </style>
 </head>
@@ -113,7 +317,10 @@
 
   <button id="installBtn">📲 Weka App Kwenye Simu</button>
 
+  <!-- LOGIN AND REGISTRATION -->
+
   <section id="auth">
+
     <h1>Karibu kwenye AI Notebook</h1>
 
     <input
@@ -138,26 +345,47 @@
     <button id="forgot">Umesahau Password?</button>
 
     <p id="message"></p>
+
   </section>
 
+  <!-- NOTEBOOK PAGE -->
+
   <section id="notebook" hidden>
-    <h1>My Notebook</h1>
 
-    <input
-      id="title"
-      placeholder="Kichwa cha note"
-    >
+    <div class="welcome">
+      <h1>📖 My Notebook</h1>
+      <p>
+        Karibu kwenye daftari lako la kidigitali.
+        Andika mawazo, kumbukumbu, mipango na maarifa yako.
+      </p>
+    </div>
 
-    <textarea
-      id="content"
-      placeholder="Andika taarifa zako hapa..."
-    ></textarea>
+    <div class="editor">
 
-    <button id="save">Hifadhi Note</button>
+      <input
+        id="title"
+        type="text"
+        placeholder="Andika kichwa cha note hapa..."
+      >
 
-    <h2>Notes Zangu</h2>
+      <textarea
+        id="content"
+        placeholder="Anza kuandika hapa...
+
+Andika kwa uhuru kama unavyoandika kwenye daftari lako..."
+      ></textarea>
+
+    </div>
+
+    <div class="editor-actions">
+      <button id="save">💾 Hifadhi Note</button>
+      <button id="clear">Futa Maandishi</button>
+    </div>
+
+    <h2 class="saved-heading">📚 Notes Zangu</h2>
 
     <div id="notes"></div>
+
   </section>
 
 </main>
@@ -207,6 +435,15 @@
         });
     });
   }
+
+  // CLEAR EDITOR
+
+  document.getElementById("clear").onclick = () => {
+    if (confirm("Una uhakika unataka kufuta maandishi haya?")) {
+      document.getElementById("title").value = "";
+      document.getElementById("content").value = "";
+    }
+  };
 </script>
 
 <script type="module">
@@ -279,6 +516,14 @@
 
   document.getElementById("register").onclick = async () => {
 
+    const userEmail = email.value.trim();
+
+    if (!userEmail || !password.value) {
+      message.style.color = "red";
+      message.textContent = "Jaza email na password kwanza.";
+      return;
+    }
+
     message.style.color = "red";
     message.textContent = "Inatengeneza akaunti...";
 
@@ -286,36 +531,45 @@
 
       await createUserWithEmailAndPassword(
         auth,
-        email.value.trim(),
+        userEmail,
         password.value
       );
 
       message.style.color = "green";
       message.textContent = "Akaunti imetengenezwa!";
 
-    catch (error) {
+    } catch (error) {
 
-  if (error.code === "auth/email-already-in-use") {
-    message.textContent =
-      "Email hii tayari ina akaunti. Bonyeza Ingia.";
+      if (error.code === "auth/email-already-in-use") {
+        message.textContent =
+          "Email hii tayari ina akaunti. Bonyeza Ingia.";
 
-  } else if (error.code === "auth/weak-password") {
-    message.textContent =
-      "Password lazima iwe na herufi 6 au zaidi.";
+      } else if (error.code === "auth/weak-password") {
+        message.textContent =
+          "Password lazima iwe na herufi 6 au zaidi.";
 
-  } else if (error.code === "auth/invalid-email") {
-    message.textContent =
-      "Email si sahihi. Mfano: jina@gmail.com";
+      } else if (error.code === "auth/invalid-email") {
+        message.textContent =
+          "Email si sahihi. Mfano: jina@gmail.com";
 
-  } else {
-    message.textContent = error.message;
-  }
-}
+      } else {
+        message.textContent = error.message;
+      }
+    }
+  };
 
 
   // LOGIN
 
   document.getElementById("login").onclick = async () => {
+
+    const userEmail = email.value.trim();
+
+    if (!userEmail || !password.value) {
+      message.style.color = "red";
+      message.textContent = "Jaza email na password kwanza.";
+      return;
+    }
 
     message.style.color = "red";
     message.textContent = "Inaingia...";
@@ -324,7 +578,7 @@
 
       await signInWithEmailAndPassword(
         auth,
-        email.value.trim(),
+        userEmail,
         password.value
       );
 
@@ -467,7 +721,7 @@
     } finally {
 
       saveBtn.disabled = false;
-      saveBtn.textContent = "Hifadhi Note";
+      saveBtn.textContent = "💾 Hifadhi Note";
     }
   };
 
@@ -514,13 +768,13 @@
           div.className = "note";
 
           const heading = document.createElement("h3");
-          heading.textContent = note.title || "";
+          heading.textContent = note.title || "Bila kichwa";
 
           const paragraph = document.createElement("p");
           paragraph.textContent = note.content || "";
 
           const deleteButton = document.createElement("button");
-          deleteButton.textContent = "Futa";
+          deleteButton.textContent = "🗑 Futa";
 
           deleteButton.onclick = async () => {
 
@@ -554,7 +808,7 @@
         if (notes.length === 0) {
 
           const emptyMessage = document.createElement("p");
-          emptyMessage.textContent = "Hakuna notes bado.";
+          emptyMessage.textContent = "Bado huna notes. Anza kuandika note yako ya kwanza.";
 
           notesContainer.appendChild(emptyMessage);
         }
