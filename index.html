@@ -1,141 +1,578 @@
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#101a35">
-  
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Notebook</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#172554">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AI Notebook">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
-<style>
-body{font-family:sans-serif;background:#eef2ff;margin:0}
-header{background:#172554;color:white;padding:15px;display:flex;justify-content:space-between}
-main{max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:12px}
-input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{background:#172554;color:white;border:none;padding:12px 16px;border-radius:8px;cursor:pointer;margin:5px 5px 5px 0}
-.note{border:1px solid #ddd;padding:10px;border-radius:8px;margin:10px 0}
-#message{color:red;font-weight:bold}
-#forgot{background:transparent;color:#172554;text-decoration:underline}
-#installBtn{background:#22c55e;display:none}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AI Notebook</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#172554">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Notebook">
+
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" href="./icon-192.png">
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #eef2ff;
+      margin: 0;
+    }
+
+    header {
+      background: #172554;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-sizing: border-box;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    button {
+      background: #172554;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px 5px 5px 0;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .note {
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+
+    #message {
+      color: red;
+      font-weight: bold;
+    }
+
+    #forgot {
+      background: transparent;
+      color: #172554;
+      text-decoration: underline;
+    }
+
+    #installBtn {
+      background: #22c55e;
+      display: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
 </head>
+
 <body>
-<script>
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
-}
-</script>
-  
-<header><h2>✦ AI NOTEBOOK</h2><button id="logout" hidden>Logout</button></header>
+
+<header>
+  <h2>✦ AI NOTEBOOK</h2>
+  <button id="logout" hidden>Logout</button>
+</header>
+
 <main>
-<button id="installBtn">📲 Weka App Kwenye Simu</button>
-<section id="auth">
-<h1>Karibu kwenye AI Notebook</h1>
-<input id="email" type="email" placeholder="Email yako">
-<input id="password" type="password" placeholder="Password">
-<button id="login">Ingia</button>
-<button id="register">Tengeneza Akaunti</button><br>
-<button id="forgot">Umesahau Password?</button>
-<p id="message"></p>
-</section>
-<section id="notebook" hidden>
-<h1>My Notebook</h1>
-<input id="title" placeholder="Kichwa cha note">
-<textarea id="content" placeholder="Andika taarifa zako hapa..."></textarea>
-<button id="save">Hifadhi Note</button>
-<h2>Notes Zangu</h2><div id="notes"></div>
-</section>
+
+  <button id="installBtn">📲 Weka App Kwenye Simu</button>
+
+  <section id="auth">
+    <h1>Karibu kwenye AI Notebook</h1>
+
+    <input
+      id="email"
+      type="email"
+      placeholder="Email yako"
+      autocomplete="email"
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      autocomplete="current-password"
+    >
+
+    <button id="login">Ingia</button>
+    <button id="register">Tengeneza Akaunti</button>
+
+    <br>
+
+    <button id="forgot">Umesahau Password?</button>
+
+    <p id="message"></p>
+  </section>
+
+  <section id="notebook" hidden>
+    <h1>My Notebook</h1>
+
+    <input
+      id="title"
+      placeholder="Kichwa cha note"
+    >
+
+    <textarea
+      id="content"
+      placeholder="Andika taarifa zako hapa..."
+    ></textarea>
+
+    <button id="save">Hifadhi Note</button>
+
+    <h2>Notes Zangu</h2>
+
+    <div id="notes"></div>
+  </section>
+
 </main>
+
 <script>
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').style.display='block'; });
-document.getElementById('installBtn').onclick=async()=>{ if(deferredPrompt){ deferredPrompt.prompt(); const r=await deferredPrompt.userChoice; if(r.outcome==='accepted'){ document.getElementById('installBtn').style.display='none'; } deferredPrompt=null; } else { alert('Kwenye Chrome: Bonyeza madoti 3 juu > Add to Home screen / Install app'); } };
-</script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, where, deleteDoc, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  // PWA INSTALLATION
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCUm7ruK__v_WO2gCBQqFOtPLJkbhBzbIg",
-  authDomain: "ai-notebook-11101.firebaseapp.com",
-  projectId: "ai-notebook-11101",
-  storageBucket: "ai-notebook-11101.firebasestorage.app",
-  messagingSenderId: "309131298008",
-  appId: "1:309131298008:web:115fb8ede74c18c98683ad",
-  measurementId: "G-WGLHX6JPH5"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const email = document.getElementById("email");
-const password = document.getElementById("password");
-const message = document.getElementById("message");
-const authSection = document.getElementById("auth");
-const notebookSection = document.getElementById("notebook");
-const logoutBtn = document.getElementById("logout");
-const notesContainer = document.getElementById("notes");
-let unsubscribeNotes = null;
+  let deferredPrompt = null;
 
-document.getElementById("register").onclick = async () => {
-  message.style.color="red"; message.textContent="Inatengeneza...";
-  try{ await createUserWithEmailAndPassword(auth, email.value.trim(), password.value); message.style.color="green"; message.textContent="Akaunti imetengenezwa!"; }
-  catch(e){ if(e.code==="auth/email-already-in-use") message.textContent="Email hii tayari ina akaunti. Bonyeza Ingia."; else if(e.code==="auth/weak-password") message.textContent="Password lazima iwe herufi 6+."; else message.textContent=e.message; }
-};
+  const installBtn = document.getElementById("installBtn");
 
-document.getElementById("login").onclick = async () => {
-  message.style.color="red"; message.textContent="Inaingia...";
-  try{ await signInWithEmailAndPassword(auth, email.value.trim(), password.value); message.textContent="Umeingia!"; }
-  catch(e){ if(e.code==="auth/invalid-credential") message.textContent="Password sio sahihi. Bonyeza Umesahau Password."; else message.textContent=e.message; }
-};
-
-document.getElementById("forgot").onclick = async () => {
-  if(!email.value) return alert("Andika email yako kwanza kwenye sehemu ya email");
-  try{ await sendPasswordResetEmail(auth, email.value.trim()); alert("Nimetuma link kwenye Gmail yako: " + email.value + ". Fungua Gmail sasa."); }
-  catch(e){ alert("Hitilafu: " + e.message); }
-};
-
-logoutBtn.onclick = async () => { await signOut(auth); };
-
-onAuthStateChanged(auth, (user) => {
-  if(unsubscribeNotes){ unsubscribeNotes(); unsubscribeNotes=null; }
-  if(user){ authSection.hidden=true; notebookSection.hidden=false; logoutBtn.hidden=false; loadNotes(user.uid); }
-  else{ authSection.hidden=false; notebookSection.hidden=true; logoutBtn.hidden=true; notesContainer.innerHTML=""; }
-});
-
-document.getElementById("save").onclick = async () => {
-  const user = auth.currentUser; if(!user) return alert("Ingia kwanza");
-  const title=document.getElementById("title").value.trim(); const content=document.getElementById("content").value.trim();
-  if(!title && !content) return alert("Andika note kwanza");
-  try{ await setDoc(doc(db,"users",user.uid),{uid:user.uid,email:user.email,updatedAt:serverTimestamp()},{merge:true}); await addDoc(collection(db,"notes"),{userId:user.uid,title,content,createdAt:serverTimestamp()}); document.getElementById("title").value=""; document.getElementById("content").value=""; alert("Note imehifadhiwa Cloud. Ukipoteza simu, itarudi."); }
-  catch(e){ alert("Hitilafu: "+e.message); }
-};
-
-function loadNotes(uid){
-  const q=query(collection(db,"notes"), where("userId","==",uid));
-  unsubscribeNotes=onSnapshot(q,(snap)=>{
-    notesContainer.innerHTML="";
-    const notes=[]; snap.forEach(d=>notes.push({id:d.id,...d.data()}));
-    notes.sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));
-    notes.forEach(n=>{
-      const div=document.createElement("div"); div.className="note";
-      div.innerHTML="<h3>"+(n.title||"")+"</h3><p>"+(n.content||"")+"</p>";
-      const del=document.createElement("button"); del.textContent="Futa";
-      del.onclick=async()=>{ if(confirm("Futa?")) await deleteDoc(doc(db,"notes",n.id)); };
-      div.appendChild(del); notesContainer.appendChild(div);
-    });
-    if(notes.length===0) notesContainer.innerHTML="<p>Hakuna notes bado.</p>";
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    installBtn.style.display = "inline-block";
   });
-}
+
+  installBtn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+
+      const result = await deferredPrompt.userChoice;
+
+      if (result.outcome === "accepted") {
+        installBtn.style.display = "none";
+      }
+
+      deferredPrompt = null;
+    } else {
+      alert(
+        "Kwenye Chrome bonyeza madoti matatu juu, kisha chagua Install app au Add to Home screen."
+      );
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    installBtn.style.display = "none";
+  });
+
+  // SERVICE WORKER
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(error => {
+          console.error("Service Worker error:", error);
+        });
+    });
+  }
 </script>
+
+<script type="module">
+
+  import {
+    initializeApp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    query,
+    where,
+    deleteDoc,
+    doc,
+    setDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+
+  // FIREBASE CONFIGURATION
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCUm7ruK__v_WO2gCBQqFOtPLJkbhBzbIg",
+    authDomain: "ai-notebook-11101.firebaseapp.com",
+    projectId: "ai-notebook-11101",
+    storageBucket: "ai-notebook-11101.firebasestorage.app",
+    messagingSenderId: "309131298008",
+    appId: "1:309131298008:web:115fb8ede74c18c98683ad",
+    measurementId: "G-WGLHX6JPH5"
+  };
+
+
+  // INITIALIZE FIREBASE
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+
+  // HTML ELEMENTS
+
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const message = document.getElementById("message");
+
+  const authSection = document.getElementById("auth");
+  const notebookSection = document.getElementById("notebook");
+
+  const logoutBtn = document.getElementById("logout");
+  const notesContainer = document.getElementById("notes");
+
+  const saveBtn = document.getElementById("save");
+
+  let unsubscribeNotes = null;
+
+
+  // REGISTER ACCOUNT
+
+  document.getElementById("register").onclick = async () => {
+
+    message.style.color = "red";
+    message.textContent = "Inatengeneza akaunti...";
+
+    try {
+
+      await createUserWithEmailAndPassword(
+        auth,
+        email.value.trim(),
+        password.value
+      );
+
+      message.style.color = "green";
+      message.textContent = "Akaunti imetengenezwa!";
+
+    } catch (error) {
+
+      if (error.code === "auth/email-already-in-use") {
+        message.textContent =
+          "Email hii tayari ina akaunti. Bonyeza Ingia.";
+
+      } else if (error.code === "auth/weak-password") {
+        message.textContent =
+          "Password lazima iwe herufi 6 au zaidi.";
+
+      } else if (error.code === "auth/invalid-email") {
+        message.textContent =
+          "Email uliyoandika si sahihi.";
+
+      } else {
+        message.textContent = error.message;
+      }
+    }
+  };
+
+
+  // LOGIN
+
+  document.getElementById("login").onclick = async () => {
+
+    message.style.color = "red";
+    message.textContent = "Inaingia...";
+
+    try {
+
+      await signInWithEmailAndPassword(
+        auth,
+        email.value.trim(),
+        password.value
+      );
+
+      message.style.color = "green";
+      message.textContent = "Umeingia!";
+
+    } catch (error) {
+
+      if (error.code === "auth/invalid-credential") {
+        message.textContent =
+          "Email au password si sahihi.";
+
+      } else {
+        message.textContent = error.message;
+      }
+    }
+  };
+
+
+  // FORGOT PASSWORD
+
+  document.getElementById("forgot").onclick = async () => {
+
+    const userEmail = email.value.trim();
+
+    if (!userEmail) {
+      alert("Andika email yako kwanza.");
+      return;
+    }
+
+    try {
+
+      await sendPasswordResetEmail(auth, userEmail);
+
+      alert(
+        "Tumetuma link ya kubadilisha password kwenye email yako. Fungua Gmail."
+      );
+
+    } catch (error) {
+
+      alert("Hitilafu: " + error.message);
+    }
+  };
+
+
+  // LOGOUT
+
+  logoutBtn.onclick = async () => {
+
+    try {
+      await signOut(auth);
+    } catch (error) {
+      alert("Imeshindikana kutoka: " + error.message);
+    }
+  };
+
+
+  // AUTHENTICATION STATE
+
+  onAuthStateChanged(auth, (user) => {
+
+    if (unsubscribeNotes) {
+      unsubscribeNotes();
+      unsubscribeNotes = null;
+    }
+
+    if (user) {
+
+      authSection.hidden = true;
+      notebookSection.hidden = false;
+      logoutBtn.hidden = false;
+
+      loadNotes(user.uid);
+
+    } else {
+
+      authSection.hidden = false;
+      notebookSection.hidden = true;
+      logoutBtn.hidden = true;
+
+      notesContainer.replaceChildren();
+    }
+  });
+
+
+  // SAVE NOTE
+
+  saveBtn.onclick = async () => {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("Ingia kwanza.");
+      return;
+    }
+
+    const title = document.getElementById("title").value.trim();
+
+    const content = document.getElementById("content").value.trim();
+
+    if (!title && !content) {
+      alert("Andika note kwanza.");
+      return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Inahifadhi...";
+
+    try {
+
+      await setDoc(
+        doc(db, "users", user.uid),
+        {
+          uid: user.uid,
+          email: user.email,
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+
+      await addDoc(
+        collection(db, "notes"),
+        {
+          userId: user.uid,
+          title: title,
+          content: content,
+          createdAt: serverTimestamp()
+        }
+      );
+
+      document.getElementById("title").value = "";
+      document.getElementById("content").value = "";
+
+      alert("Note imehifadhiwa Cloud!");
+
+    } catch (error) {
+
+      alert("Hitilafu: " + error.message);
+
+    } finally {
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Hifadhi Note";
+    }
+  };
+
+
+  // LOAD NOTES
+
+  function loadNotes(uid) {
+
+    const notesQuery = query(
+      collection(db, "notes"),
+      where("userId", "==", uid)
+    );
+
+    unsubscribeNotes = onSnapshot(
+      notesQuery,
+
+      (snapshot) => {
+
+        notesContainer.replaceChildren();
+
+        const notes = [];
+
+        snapshot.forEach((document) => {
+
+          notes.push({
+            id: document.id,
+            ...document.data()
+          });
+
+        });
+
+        notes.sort((a, b) => {
+
+          const timeA = a.createdAt?.toMillis() || 0;
+          const timeB = b.createdAt?.toMillis() || 0;
+
+          return timeB - timeA;
+        });
+
+
+        notes.forEach((note) => {
+
+          const div = document.createElement("div");
+          div.className = "note";
+
+          const heading = document.createElement("h3");
+          heading.textContent = note.title || "";
+
+          const paragraph = document.createElement("p");
+          paragraph.textContent = note.content || "";
+
+          const deleteButton = document.createElement("button");
+          deleteButton.textContent = "Futa";
+
+          deleteButton.onclick = async () => {
+
+            if (!confirm("Una uhakika unataka kufuta note hii?")) {
+              return;
+            }
+
+            deleteButton.disabled = true;
+
+            try {
+
+              await deleteDoc(
+                doc(db, "notes", note.id)
+              );
+
+            } catch (error) {
+
+              alert("Imeshindikana kufuta: " + error.message);
+              deleteButton.disabled = false;
+            }
+          };
+
+          div.appendChild(heading);
+          div.appendChild(paragraph);
+          div.appendChild(deleteButton);
+
+          notesContainer.appendChild(div);
+        });
+
+
+        if (notes.length === 0) {
+
+          const emptyMessage = document.createElement("p");
+          emptyMessage.textContent = "Hakuna notes bado.";
+
+          notesContainer.appendChild(emptyMessage);
+        }
+
+      },
+
+      (error) => {
+
+        console.error("Notes error:", error);
+
+        notesContainer.textContent =
+          "Imeshindikana kupakia notes. Angalia mtandao na Firebase Rules.";
+      }
+    );
+  }
+
+</script>
+
 </body>
 </html>
