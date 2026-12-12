@@ -293,25 +293,24 @@
       message.style.color = "green";
       message.textContent = "Akaunti imetengenezwa!";
 
-    } catch (error) {
+    catch (error) {
 
-      if (error.code === "auth/email-already-in-use") {
-        message.textContent =
-          "Email hii tayari ina akaunti. Bonyeza Ingia.";
+  if (error.code === "auth/email-already-in-use") {
+    message.textContent =
+      "Email hii tayari ina akaunti. Bonyeza Ingia.";
 
-      } else if (error.code === "auth/weak-password") {
-        message.textContent =
-          "Password lazima iwe herufi 6 au zaidi.";
+  } else if (error.code === "auth/weak-password") {
+    message.textContent =
+      "Password lazima iwe na herufi 6 au zaidi.";
 
-      } else if (error.code === "auth/invalid-email") {
-        message.textContent =
-          "Email uliyoandika si sahihi.";
+  } else if (error.code === "auth/invalid-email") {
+    message.textContent =
+      "Email si sahihi. Mfano: jina@gmail.com";
 
-      } else {
-        message.textContent = error.message;
-      }
-    }
-  };
+  } else {
+    message.textContent = error.message;
+  }
+}
 
 
   // LOGIN
