@@ -2,830 +2,727 @@
 <!DOCTYPE html>
 <html lang="sw">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Notebook</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#10245b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Notebook">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
 
-  <title>AI Notebook</title>
+<style>
+:root {
+  --navy:#10245b;
+  --blue:#1769e8;
+  --paper:#fffefa;
+  --ink:#24324d;
+  --muted:#718096;
+  --shadow:0 14px 38px rgba(18,39,86,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  background:linear-gradient(135deg,#eaf0ff,#f6f8ff 55%,#e7edff);
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+[hidden]{display:none!important}
 
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#172554">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="AI Notebook">
+.topbar{
+  min-height:82px;padding:14px clamp(16px,4vw,52px);
+  background:linear-gradient(110deg,#101f50,#1d3474);
+  color:white;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;
+  box-shadow:0 5px 18px rgba(10,25,65,.18);
+}
+.brand{margin:0;font-size:clamp(20px,3vw,29px);font-weight:800}
+.topbar button{
+  border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.12);color:white;
+  border-radius:10px;padding:10px 16px;
+}
+main{width:min(1500px,96%);margin:28px auto 55px}
+#installBtn{
+  display:none;margin:0 0 16px;padding:12px 18px;
+  border:0;border-radius:10px;color:white;
+  background:#159957;font-weight:700;
+}
 
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="icon" href="./icon-192.png">
+/* LOGIN */
+#auth{
+  max-width:520px;margin:7vh auto;padding:clamp(24px,5vw,42px);
+  background:white;border:1px solid #e4eaf5;
+  border-radius:22px;box-shadow:var(--shadow);
+}
+#auth h1{margin:0 0 12px;color:var(--navy);font-size:30px}
+.auth-intro{color:var(--muted);line-height:1.6;margin:0 0 22px}
+#auth input{
+  width:100%;padding:15px 16px;margin:8px 0;
+  border:1px solid #d5dce9;border-radius:11px;
+  outline:none;background:#fbfcff;
+}
+#auth input:focus,.search-input:focus,#title:focus{
+  border-color:#6c9df1;box-shadow:0 0 0 3px rgba(23,105,232,.1);
+}
+.auth-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#login,#register{
+  color:white;background:linear-gradient(110deg,var(--navy),#244a9b);
+  border:0;border-radius:11px;padding:13px 19px;font-weight:700;
+}
+#forgot{
+  color:var(--navy);background:transparent;border:0;
+  padding:12px 0 0;text-decoration:underline;
+}
+#message{min-height:22px;overflow-wrap:anywhere;font-weight:600}
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+/* NOTEBOOK */
+.notebook-intro{
+  display:flex;justify-content:space-between;align-items:end;
+  gap:18px;margin:0 0 18px;padding:0 8px;
+}
+.notebook-intro h1{
+  color:var(--navy);margin:0 0 7px;
+  font-size:clamp(27px,4vw,38px);
+}
+.notebook-intro p{color:var(--muted);margin:0;line-height:1.5}
+.search-wrap{width:min(360px,100%)}
+.search-input{
+  width:100%;padding:13px 16px;border:1px solid #d6deef;
+  border-radius:13px;background:white;outline:none;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #eef1f8;
-      margin: 0;
-      color: #202943;
-    }
+/* DAFTARI LENYE KURASA MBILI */
+.book{
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  padding:18px;border-radius:24px;
+  background:linear-gradient(120deg,#c9a77b,#f5dfbf 4%,#b98d5d 5%,#f4dfc4 6%,#c69c6e 98%);
+  box-shadow:0 20px 45px rgba(36,49,83,.18);
+}
+.page{
+  min-width:0;min-height:720px;
+  padding:clamp(18px,2.5vw,34px);
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(
+    to bottom,transparent 0,transparent 39px,
+    rgba(177,202,239,.46) 40px
+  );
+  box-shadow:inset 0 0 18px rgba(87,67,42,.06);
+}
+.left-page{
+  border-radius:13px 4px 4px 13px;
+  border-right:1px solid #d8d0c4;
+}
+.right-page{
+  border-radius:4px 13px 13px 4px;
+  border-left:1px solid #d8d0c4;
+}
+.page-heading{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 17px;margin:0 0 24px;
+  color:white;background:linear-gradient(100deg,#10245b,#1c438f);
+  border-radius:12px;box-shadow:0 5px 12px rgba(16,36,91,.14);
+}
+.page-heading h2{margin:0;font-size:clamp(19px,2.5vw,25px)}
+.heading-icon{font-size:25px}
+.field-label{
+  display:block;color:#173a83;font-weight:700;margin:15px 0 8px;
+}
+#title{
+  display:block;width:100%;padding:15px 16px;
+  border:1px solid #9eb9e7;border-radius:11px;
+  background:rgba(255,255,255,.84);color:var(--navy);
+  font-size:20px;font-weight:700;outline:none;
+}
+#content{
+  display:block;width:100%;min-height:435px;
+  padding:12px 16px;resize:vertical;
+  border:1px solid #9eb9e7;border-radius:11px;
+  outline:none;color:#27354f;font-size:17px;line-height:40px;
+  background-color:rgba(255,255,255,.78);
+  background-image:repeating-linear-gradient(
+    to bottom,transparent 0,transparent 39px,#d9e6f8 40px
+  );
+  background-attachment:local;
+}
+#content:focus{
+  border-color:#6c9df1;box-shadow:0 0 0 3px rgba(23,105,232,.08);
+}
+#content::placeholder{color:#98a3b6}
+.editor-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}
+.editor-actions button{
+  padding:13px 18px;border-radius:10px;font-weight:700;
+}
+#save{color:white;background:linear-gradient(110deg,#10245b,#2452aa)}
+#clear{color:#31415f;background:#e8edf7;border:1px solid #d4dceb}
+#cancelEdit{color:#8b341e;background:#fff0e8;border:1px solid #f4d2c2}
+.status-line{min-height:20px;margin:10px 2px 0;color:#16804b;font-size:13px}
 
-    header {
-      background: #172554;
-      color: white;
-      padding: 16px 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      min-height: 85px;
-    }
+/* NOTES ZANGU */
+.notes-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin:0 0 17px;
+}
+.notes-head h2{
+  margin:0;color:var(--navy);
+  font-size:clamp(21px,2.5vw,26px);
+}
+#newNote{
+  flex:0 0 auto;border:0;border-radius:10px;
+  padding:11px 14px;color:white;background:#1769e8;font-weight:700;
+}
+#notes{display:grid;gap:13px}
+.note{
+  padding:17px 17px 15px;border:1px solid #d8e2f3;
+  border-left:5px solid #2872e8;border-radius:12px;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 4px 12px rgba(28,53,100,.06);
+  overflow-wrap:anywhere;
+}
+.note:nth-child(3n+2){border-left-color:#24a35a}
+.note:nth-child(3n){border-left-color:#8252c7}
+.note h3{color:#173a83;margin:0 0 8px;font-size:19px}
+.note p{
+  margin:0 0 12px;color:#34415a;font-size:15px;
+  line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.note-meta{color:#7b879b;font-size:12px;margin-bottom:12px}
+.note-actions{display:flex;gap:8px}
+.note-actions button{
+  border:0;border-radius:8px;padding:8px 11px;
+  font-size:13px;font-weight:700;
+}
+.edit-note{color:#1555b7;background:#e5efff}
+.delete-note{color:#b42318;background:#fee9e7}
+.empty-state{
+  padding:28px 18px;border:1px dashed #bdcbe2;
+  border-radius:12px;text-align:center;color:#718096;
+  background:rgba(255,255,255,.6);line-height:1.6;
+}
+.book-quote{
+  margin-top:17px;padding:16px;border-radius:12px;
+  color:#173a83;text-align:center;font-weight:700;
+  font-style:italic;background:linear-gradient(110deg,#e5edff,#f2f5ff);
+}
 
-    header h2 {
-      font-size: 24px;
-      margin: 8px 0;
-    }
-
-    header button {
-      background: white;
-      color: #172554;
-      border: none;
-      padding: 11px 17px;
-      border-radius: 8px;
-      font-size: 15px;
-    }
-
-    main {
-      width: 94%;
-      max-width: 1000px;
-      margin: 28px auto;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      padding: 13px 19px;
-      border-radius: 9px;
-      font-size: 16px;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    input, textarea {
-      width: 100%;
-      font-family: Arial, sans-serif;
-      font-size: 17px;
-    }
-
-    /* LOGIN PAGE */
-
-    #auth {
-      background: white;
-      padding: 35px;
-      border-radius: 16px;
-      box-shadow: 0 5px 25px rgba(20,35,70,0.06);
-    }
-
-    #auth h1 {
-      font-size: 32px;
-      margin-bottom: 30px;
-    }
-
-    #auth input {
-      padding: 17px;
-      margin: 10px 0;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-    }
-
-    #login, #register {
-      background: #172554;
-      color: white;
-      margin-top: 12px;
-    }
-
-    #forgot {
-      background: transparent;
-      color: #172554;
-      text-decoration: underline;
-      margin-top: 12px;
-    }
-
-    #message {
-      color: red;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
-
-    /* NOTEBOOK */
-
-    #notebook {
-      background: white;
-      padding: 28px;
-      border-radius: 16px;
-      box-shadow: 0 5px 25px rgba(20,35,70,0.06);
-    }
-
-    .welcome {
-      margin-bottom: 28px;
-    }
-
-    .welcome h1 {
-      font-size: 31px;
-      color: #172554;
-      margin: 5px 0 10px;
-    }
-
-    .welcome p {
-      color: #718096;
-      line-height: 1.6;
-    }
-
-    .editor {
-      background: #fffef9;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-    }
-
-    #title {
-      display: block;
-      padding: 22px;
-      font-size: 25px;
-      font-weight: bold;
-      color: #172554;
-      background: #fffef9;
-      border: none;
-      border-bottom: 2px solid #e5e7eb;
-      outline: none;
-    }
-
-    #content {
-      display: block;
-      width: 100%;
-      min-height: 520px;
-      padding: 20px 25px;
-      resize: vertical;
-      border: none;
-      outline: none;
-      color: #26334d;
-      font-size: 18px;
-      line-height: 40px;
-      background-color: #fffef9;
-      background-image: repeating-linear-gradient(
-        transparent,
-        transparent 39px,
-        #dce4f0 40px
-      );
-      background-attachment: local;
-    }
-
-    #content::placeholder {
-      color: #9ca3af;
-    }
-
-    .editor-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 17px;
-    }
-
-    #save {
-      background: #172554;
-      color: white;
-      padding: 15px 28px;
-      font-weight: bold;
-    }
-
-    #clear {
-      background: #e5e7eb;
-      color: #334155;
-      padding: 15px 22px;
-    }
-
-    /* SAVED NOTES */
-
-    .saved-heading {
-      margin-top: 45px;
-      padding-bottom: 13px;
-      border-bottom: 2px solid #e5e7eb;
-      color: #172554;
-    }
-
-    .note {
-      background: #fffef9;
-      border: 1px solid #e4e7ee;
-      border-left: 5px solid #334b87;
-      padding: 22px;
-      border-radius: 10px;
-      margin: 18px 0;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
-      overflow-wrap: anywhere;
-    }
-
-    .note h3 {
-      font-size: 21px;
-      margin-top: 0;
-      color: #172554;
-    }
-
-    .note p {
-      font-size: 17px;
-      line-height: 1.9;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .note button {
-      background: #fee2e2;
-      color: #b91c1c;
-      font-size: 14px;
-    }
-
-    #installBtn {
-      background: #22c55e;
-      color: white;
-      display: none;
-      margin-bottom: 15px;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (max-width: 600px) {
-      header {
-        padding: 14px;
-      }
-
-      header h2 {
-        font-size: 20px;
-      }
-
-      main {
-        width: 96%;
-        margin: 15px auto;
-      }
-
-      #auth {
-        padding: 22px;
-      }
-
-      #notebook {
-        padding: 17px;
-      }
-
-      .welcome h1 {
-        font-size: 27px;
-      }
-
-      #title {
-        font-size: 21px;
-        padding: 18px;
-      }
-
-      #content {
-        min-height: 480px;
-        padding: 18px 15px;
-        font-size: 17px;
-        line-height: 38px;
-        background-image: repeating-linear-gradient(
-          transparent,
-          transparent 37px,
-          #dce4f0 38px
-        );
-      }
-
-      .editor-actions button {
-        flex: 1;
-      }
-    }
-  </style>
+@media(max-width:850px){
+  main{width:97%;margin-top:18px}
+  .book{grid-template-columns:1fr;padding:10px}
+  .page{min-height:auto;padding:20px}
+  .left-page{
+    border-radius:13px 13px 4px 4px;border-right:0;
+    border-bottom:2px solid #d8d0c4;
+  }
+  .right-page{border-radius:4px 4px 13px 13px;border-left:0}
+  #content{min-height:360px}
+}
+@media(max-width:560px){
+  .topbar{min-height:70px;padding:12px 14px}
+  .topbar button{padding:9px 11px}
+  main{width:96%}
+  .notebook-intro{display:block}
+  .search-wrap{margin-top:14px;width:100%}
+  .page{padding:15px}
+  .page-heading{margin-bottom:18px}
+  #content{
+    min-height:330px;font-size:16px;line-height:36px;
+    background-image:repeating-linear-gradient(
+      to bottom,transparent 0,transparent 35px,#d9e6f8 36px
+    );
+  }
+  .editor-actions button{flex:1 1 auto}
+  .notes-head{align-items:flex-start}
+  #newNote{padding:10px;font-size:13px}
+  .note{padding:14px}
+}
+</style>
 </head>
 
 <body>
-
-<header>
-  <h2>✦ AI NOTEBOOK</h2>
-  <button id="logout" hidden>Logout</button>
+<header class="topbar">
+  <h2 class="brand">✦ AI NOTEBOOK</h2>
+  <div class="top-actions">
+    <button id="logout" hidden>Toka</button>
+  </div>
 </header>
 
 <main>
-
   <button id="installBtn">📲 Weka App Kwenye Simu</button>
 
-  <!-- LOGIN AND REGISTRATION -->
-
   <section id="auth">
-
     <h1>Karibu kwenye AI Notebook</h1>
-
-    <input
-      id="email"
-      type="email"
-      placeholder="Email yako"
-      autocomplete="email"
-    >
-
-    <input
-      id="password"
-      type="password"
-      placeholder="Password"
-      autocomplete="current-password"
-    >
-
-    <button id="login">Ingia</button>
-    <button id="register">Tengeneza Akaunti</button>
-
-    <br>
-
+    <p class="auth-intro">
+      Ingia kwenye akaunti yako ili kuendelea kuandika na kuhifadhi kumbukumbu zako.
+    </p>
+    <input id="email" type="email" placeholder="Email yako" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="auth-buttons">
+      <button id="login">Ingia</button>
+      <button id="register">Tengeneza Akaunti</button>
+    </div>
     <button id="forgot">Umesahau Password?</button>
-
-    <p id="message"></p>
-
+    <p id="message" aria-live="polite"></p>
   </section>
-
-  <!-- NOTEBOOK PAGE -->
 
   <section id="notebook" hidden>
-
-    <div class="welcome">
-      <h1>📖 My Notebook</h1>
-      <p>
-        Karibu kwenye daftari lako la kidigitali.
-        Andika mawazo, kumbukumbu, mipango na maarifa yako.
-      </p>
+    <div class="notebook-intro">
+      <div>
+        <h1>📖 My Notebook</h1>
+        <p>Daftari lako la kidigitali — andika, panga na hifadhi maarifa yako.</p>
+      </div>
+      <div class="search-wrap">
+        <input id="searchNotes" class="search-input" type="search"
+          placeholder="🔎 Tafuta kwenye notes zako...">
+      </div>
     </div>
 
-    <div class="editor">
+    <div class="book">
+      <section class="page left-page">
+        <div class="page-heading">
+          <h2><span class="heading-icon">✍️</span> My Notebook</h2>
+        </div>
 
-      <input
-        id="title"
-        type="text"
-        placeholder="Andika kichwa cha note hapa..."
-      >
+        <label class="field-label" for="title">Kichwa cha Note</label>
+        <input id="title" type="text" maxlength="160"
+          placeholder="Andika kichwa cha note...">
 
-      <textarea
-        id="content"
-        placeholder="Anza kuandika hapa...
+        <label class="field-label" for="content">Maudhui ya Note</label>
+        <textarea id="content" placeholder="Anza kuandika hapa...
 
-Andika kwa uhuru kama unavyoandika kwenye daftari lako..."
-      ></textarea>
+Andika mawazo, masomo, mipango na kumbukumbu zako..."></textarea>
 
+        <div class="editor-actions">
+          <button id="save">💾 Hifadhi Note</button>
+          <button id="clear">Futa Maandishi</button>
+          <button id="cancelEdit" hidden>Ghairi Kuhariri</button>
+        </div>
+        <p id="saveStatus" class="status-line" aria-live="polite"></p>
+      </section>
+
+      <section class="page right-page">
+        <div class="notes-head">
+          <h2>📚 Notes Zangu</h2>
+          <button id="newNote">＋ Note Mpya</button>
+        </div>
+        <div id="notes">
+          <div class="empty-state">Inapakia notes zako...</div>
+        </div>
+        <div class="book-quote">
+          ⭐ Maarifa huanza na wazo moja. Endelea kujifunza na kuandika!
+        </div>
+      </section>
     </div>
-
-    <div class="editor-actions">
-      <button id="save">💾 Hifadhi Note</button>
-      <button id="clear">Futa Maandishi</button>
-    </div>
-
-    <h2 class="saved-heading">📚 Notes Zangu</h2>
-
-    <div id="notes"></div>
-
   </section>
-
 </main>
 
 <script>
-  // PWA INSTALLATION
+// PWA INSTALLATION
+let deferredPrompt = null;
+const installBtn = document.getElementById("installBtn");
 
-  let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredPrompt = event;
+  installBtn.style.display = "inline-block";
+});
 
-  const installBtn = document.getElementById("installBtn");
-
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    deferredPrompt = event;
-    installBtn.style.display = "inline-block";
-  });
-
-  installBtn.addEventListener("click", async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-
-      const result = await deferredPrompt.userChoice;
-
-      if (result.outcome === "accepted") {
-        installBtn.style.display = "none";
-      }
-
-      deferredPrompt = null;
-    } else {
-      alert(
-        "Kwenye Chrome bonyeza madoti matatu juu, kisha chagua Install app au Add to Home screen."
-      );
-    }
-  });
-
-  window.addEventListener("appinstalled", () => {
-    installBtn.style.display = "none";
-  });
-
-  // SERVICE WORKER
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js")
-        .catch(error => {
-          console.error("Service Worker error:", error);
-        });
-    });
+installBtn.addEventListener("click", async () => {
+  if (!deferredPrompt) {
+    alert("Kwenye Chrome bonyeza madoti matatu, kisha chagua Install app au Add to Home screen.");
+    return;
   }
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = "none";
+});
 
-  // CLEAR EDITOR
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+});
 
-  document.getElementById("clear").onclick = () => {
-    if (confirm("Una uhakika unataka kufuta maandishi haya?")) {
-      document.getElementById("title").value = "";
-      document.getElementById("content").value = "";
-    }
-  };
+// SERVICE WORKER
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("Service Worker error:", error);
+    });
+  });
+}
+
+// EDITOR CONTROLS
+document.getElementById("clear").addEventListener("click", () => {
+  if (confirm("Una uhakika unataka kufuta maandishi haya?")) {
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+    document.getElementById("saveStatus").textContent = "";
+  }
+});
+
+document.getElementById("newNote").addEventListener("click", resetEditor);
+document.getElementById("cancelEdit").addEventListener("click", resetEditor);
+
+function resetEditor() {
+  document.getElementById("title").value = "";
+  document.getElementById("content").value = "";
+  document.getElementById("saveStatus").textContent = "";
+  document.getElementById("save").dataset.editId = "";
+  document.getElementById("save").textContent = "💾 Hifadhi Note";
+  document.getElementById("cancelEdit").hidden = true;
+  document.getElementById("title").focus();
+}
 </script>
 
 <script type="module">
-
-  import {
-    initializeApp
-  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
-  import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged,
-    sendPasswordResetEmail
-  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-  import {
-    getFirestore,
-    collection,
-    addDoc,
-    onSnapshot,
-    query,
-    where,
-    deleteDoc,
-    doc,
-    setDoc,
-    serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-
-  // FIREBASE CONFIGURATION
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCUm7ruK__v_WO2gCBQqFOtPLJkbhBzbIg",
-    authDomain: "ai-notebook-11101.firebaseapp.com",
-    projectId: "ai-notebook-11101",
-    storageBucket: "ai-notebook-11101.firebasestorage.app",
-    messagingSenderId: "309131298008",
-    appId: "1:309131298008:web:115fb8ede74c18c98683ad",
-    measurementId: "G-WGLHX6JPH5"
-  };
-
-
-  // INITIALIZE FIREBASE
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-
-  // HTML ELEMENTS
-
-  const email = document.getElementById("email");
-  const password = document.getElementById("password");
-  const message = document.getElementById("message");
-
-  const authSection = document.getElementById("auth");
-  const notebookSection = document.getElementById("notebook");
-
-  const logoutBtn = document.getElementById("logout");
-  const notesContainer = document.getElementById("notes");
-
-  const saveBtn = document.getElementById("save");
-
-  let unsubscribeNotes = null;
-
-
-  // REGISTER ACCOUNT
-
-  document.getElementById("register").onclick = async () => {
-
-    const userEmail = email.value.trim();
-
-    if (!userEmail || !password.value) {
-      message.style.color = "red";
-      message.textContent = "Jaza email na password kwanza.";
-      return;
-    }
-
-    message.style.color = "red";
-    message.textContent = "Inatengeneza akaunti...";
-
-    try {
-
-      await createUserWithEmailAndPassword(
-        auth,
-        userEmail,
-        password.value
-      );
-
-      message.style.color = "green";
-      message.textContent = "Akaunti imetengenezwa!";
-
-    } catch (error) {
-
-      if (error.code === "auth/email-already-in-use") {
-        message.textContent =
-          "Email hii tayari ina akaunti. Bonyeza Ingia.";
-
-      } else if (error.code === "auth/weak-password") {
-        message.textContent =
-          "Password lazima iwe na herufi 6 au zaidi.";
-
-      } else if (error.code === "auth/invalid-email") {
-        message.textContent =
-          "Email si sahihi. Mfano: jina@gmail.com";
-
-      } else {
-        message.textContent = error.message;
-      }
-    }
-  };
-
-
-  // LOGIN
-
-  document.getElementById("login").onclick = async () => {
-
-    const userEmail = email.value.trim();
-
-    if (!userEmail || !password.value) {
-      message.style.color = "red";
-      message.textContent = "Jaza email na password kwanza.";
-      return;
-    }
-
-    message.style.color = "red";
-    message.textContent = "Inaingia...";
-
-    try {
-
-      await signInWithEmailAndPassword(
-        auth,
-        userEmail,
-        password.value
-      );
-
-      message.style.color = "green";
-      message.textContent = "Umeingia!";
-
-    } catch (error) {
-
-      if (error.code === "auth/invalid-credential") {
-        message.textContent =
-          "Email au password si sahihi.";
-
-      } else {
-        message.textContent = error.message;
-      }
-    }
-  };
-
-
-  // FORGOT PASSWORD
-
-  document.getElementById("forgot").onclick = async () => {
-
-    const userEmail = email.value.trim();
-
-    if (!userEmail) {
-      alert("Andika email yako kwanza.");
-      return;
-    }
-
-    try {
-
-      await sendPasswordResetEmail(auth, userEmail);
-
-      alert(
-        "Tumetuma link ya kubadilisha password kwenye email yako. Fungua Gmail."
-      );
-
-    } catch (error) {
-
-      alert("Hitilafu: " + error.message);
-    }
-  };
-
-
-  // LOGOUT
-
-  logoutBtn.onclick = async () => {
-
-    try {
-      await signOut(auth);
-    } catch (error) {
-      alert("Imeshindikana kutoka: " + error.message);
-    }
-  };
-
-
-  // AUTHENTICATION STATE
-
-  onAuthStateChanged(auth, (user) => {
-
-    if (unsubscribeNotes) {
-      unsubscribeNotes();
-      unsubscribeNotes = null;
-    }
-
-    if (user) {
-
-      authSection.hidden = true;
-      notebookSection.hidden = false;
-      logoutBtn.hidden = false;
-
-      loadNotes(user.uid);
-
-    } else {
-
-      authSection.hidden = false;
-      notebookSection.hidden = true;
-      logoutBtn.hidden = true;
-
-      notesContainer.replaceChildren();
-    }
-  });
-
-
-  // SAVE NOTE
-
-  saveBtn.onclick = async () => {
-
-    const user = auth.currentUser;
-
-    if (!user) {
-      alert("Ingia kwanza.");
-      return;
-    }
-
-    const title = document.getElementById("title").value.trim();
-
-    const content = document.getElementById("content").value.trim();
-
-    if (!title && !content) {
-      alert("Andika note kwanza.");
-      return;
-    }
-
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Inahifadhi...";
-
-    try {
-
-      await setDoc(
-        doc(db, "users", user.uid),
-        {
-          uid: user.uid,
-          email: user.email,
-          updatedAt: serverTimestamp()
-        },
-        { merge: true }
-      );
-
-      await addDoc(
-        collection(db, "notes"),
-        {
-          userId: user.uid,
-          title: title,
-          content: content,
-          createdAt: serverTimestamp()
-        }
-      );
-
-      document.getElementById("title").value = "";
-      document.getElementById("content").value = "";
-
-      alert("Note imehifadhiwa Cloud!");
-
-    } catch (error) {
-
-      alert("Hitilafu: " + error.message);
-
-    } finally {
-
-      saveBtn.disabled = false;
-      saveBtn.textContent = "💾 Hifadhi Note";
-    }
-  };
-
-
-  // LOAD NOTES
-
-  function loadNotes(uid) {
-
-    const notesQuery = query(
-      collection(db, "notes"),
-      where("userId", "==", uid)
-    );
-
-    unsubscribeNotes = onSnapshot(
-      notesQuery,
-
-      (snapshot) => {
-
-        notesContainer.replaceChildren();
-
-        const notes = [];
-
-        snapshot.forEach((document) => {
-
-          notes.push({
-            id: document.id,
-            ...document.data()
-          });
-
-        });
-
-        notes.sort((a, b) => {
-
-          const timeA = a.createdAt?.toMillis() || 0;
-          const timeB = b.createdAt?.toMillis() || 0;
-
-          return timeB - timeA;
-        });
-
-
-        notes.forEach((note) => {
-
-          const div = document.createElement("div");
-          div.className = "note";
-
-          const heading = document.createElement("h3");
-          heading.textContent = note.title || "Bila kichwa";
-
-          const paragraph = document.createElement("p");
-          paragraph.textContent = note.content || "";
-
-          const deleteButton = document.createElement("button");
-          deleteButton.textContent = "🗑 Futa";
-
-          deleteButton.onclick = async () => {
-
-            if (!confirm("Una uhakika unataka kufuta note hii?")) {
-              return;
-            }
-
-            deleteButton.disabled = true;
-
-            try {
-
-              await deleteDoc(
-                doc(db, "notes", note.id)
-              );
-
-            } catch (error) {
-
-              alert("Imeshindikana kufuta: " + error.message);
-              deleteButton.disabled = false;
-            }
-          };
-
-          div.appendChild(heading);
-          div.appendChild(paragraph);
-          div.appendChild(deleteButton);
-
-          notesContainer.appendChild(div);
-        });
-
-
-        if (notes.length === 0) {
-
-          const emptyMessage = document.createElement("p");
-          emptyMessage.textContent = "Bado huna notes. Anza kuandika note yako ya kwanza.";
-
-          notesContainer.appendChild(emptyMessage);
-        }
-
-      },
-
-      (error) => {
-
-        console.error("Notes error:", error);
-
-        notesContainer.textContent =
-          "Imeshindikana kupakia notes. Angalia mtandao na Firebase Rules.";
-      }
-    );
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+  getFirestore, collection, addDoc, onSnapshot,
+  query, where, deleteDoc, doc, setDoc,
+  updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// FIREBASE CONFIGURATION
+const firebaseConfig = {
+  apiKey: "AIzaSyCUm7ruK__v_WO2gCBQqFOtPLJkbhBzbIg",
+  authDomain: "ai-notebook-11101.firebaseapp.com",
+  projectId: "ai-notebook-11101",
+  storageBucket: "ai-notebook-11101.firebasestorage.app",
+  messagingSenderId: "309131298008",
+  appId: "1:309131298008:web:115fb8ede74c18c98683ad",
+  measurementId: "G-WGLHX6JPH5"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+const email = $("email");
+const password = $("password");
+const message = $("message");
+const authSection = $("auth");
+const notebookSection = $("notebook");
+const logoutBtn = $("logout");
+const notesContainer = $("notes");
+const saveBtn = $("save");
+const titleInput = $("title");
+const contentInput = $("content");
+const searchInput = $("searchNotes");
+const saveStatus = $("saveStatus");
+
+let unsubscribeNotes = null;
+let allNotes = [];
+
+function showMessage(text, color = "red") {
+  message.style.color = color;
+  message.textContent = text;
+}
+
+// REGISTER
+$("register").addEventListener("click", async () => {
+  const userEmail = email.value.trim();
+
+  if (!userEmail || !password.value) {
+    showMessage("Jaza email na password kwanza.");
+    return;
   }
 
-</script>
+  showMessage("Inatengeneza akaunti...", "#1b7f46");
 
+  try {
+    await createUserWithEmailAndPassword(auth, userEmail, password.value);
+    showMessage("Akaunti imetengenezwa!", "#1b7f46");
+  } catch (error) {
+    const messages = {
+      "auth/email-already-in-use": "Email hii tayari ina akaunti. Bonyeza Ingia.",
+      "auth/weak-password": "Password lazima iwe na herufi 6 au zaidi.",
+      "auth/invalid-email": "Email si sahihi. Mfano: jina@gmail.com"
+    };
+    showMessage(messages[error.code] || error.message);
+  }
+});
+
+// LOGIN
+$("login").addEventListener("click", async () => {
+  const userEmail = email.value.trim();
+
+  if (!userEmail || !password.value) {
+    showMessage("Jaza email na password kwanza.");
+    return;
+  }
+
+  showMessage("Inaingia...", "#1b7f46");
+
+  try {
+    await signInWithEmailAndPassword(auth, userEmail, password.value);
+    showMessage("Umeingia!", "#1b7f46");
+  } catch (error) {
+    const messages = {
+      "auth/invalid-credential": "Email au password si sahihi.",
+      "auth/user-not-found": "Akaunti hii haijapatikana.",
+      "auth/too-many-requests": "Umejaribu mara nyingi. Subiri kidogo ujaribu tena."
+    };
+    showMessage(messages[error.code] || error.message);
+  }
+});
+
+// FORGOT PASSWORD
+$("forgot").addEventListener("click", async () => {
+  const userEmail = email.value.trim();
+
+  if (!userEmail) {
+    alert("Andika email yako kwanza.");
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, userEmail);
+    alert("Tumetuma link ya kubadilisha password kwenye email yako. Fungua Gmail.");
+  } catch (error) {
+    alert("Hitilafu: " + error.message);
+  }
+});
+
+// LOGOUT
+logoutBtn.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    alert("Imeshindikana kutoka: " + error.message);
+  }
+});
+
+// AUTH STATE
+onAuthStateChanged(auth, (user) => {
+  if (unsubscribeNotes) {
+    unsubscribeNotes();
+    unsubscribeNotes = null;
+  }
+
+  if (user) {
+    authSection.hidden = true;
+    notebookSection.hidden = false;
+    logoutBtn.hidden = false;
+    showMessage("");
+    loadNotes(user.uid);
+  } else {
+    authSection.hidden = false;
+    notebookSection.hidden = true;
+    logoutBtn.hidden = true;
+    notesContainer.replaceChildren();
+    allNotes = [];
+    resetEditor();
+  }
+});
+
+// SAVE AND UPDATE NOTE
+saveBtn.addEventListener("click", async () => {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("Ingia kwanza.");
+    return;
+  }
+
+  const title = titleInput.value.trim();
+  const content = contentInput.value.trim();
+
+  if (!title && !content) {
+    alert("Andika kichwa au maudhui ya note kwanza.");
+    return;
+  }
+
+  const editId = saveBtn.dataset.editId;
+  saveBtn.disabled = true;
+  saveBtn.textContent = editId ? "Inasasisha..." : "Inahifadhi...";
+  saveStatus.textContent = "";
+
+  try {
+    await setDoc(doc(db, "users", user.uid), {
+      uid: user.uid,
+      email: user.email,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    if (editId) {
+      await updateDoc(doc(db, "notes", editId), {
+        title,
+        content,
+        updatedAt: serverTimestamp()
+      });
+    } else {
+      await addDoc(collection(db, "notes"), {
+        userId: user.uid,
+        title,
+        content,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    resetEditor();
+    saveStatus.textContent = editId
+      ? "Note imehaririwa na kuhifadhiwa Cloud."
+      : "Note imehifadhiwa Cloud.";
+
+  } catch (error) {
+    console.error(error);
+    alert("Hitilafu wakati wa kuhifadhi: " + error.message);
+  } finally {
+    saveBtn.disabled = false;
+    if (!saveBtn.dataset.editId) {
+      saveBtn.textContent = "💾 Hifadhi Note";
+    }
+  }
+});
+
+// LOAD NOTES FROM FIRESTORE
+function loadNotes(uid) {
+  const notesQuery = query(
+    collection(db, "notes"),
+    where("userId", "==", uid)
+  );
+
+  unsubscribeNotes = onSnapshot(notesQuery, (snapshot) => {
+    allNotes = snapshot.docs.map((item) => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    allNotes.sort((a, b) => {
+      const timeA = a.updatedAt?.toMillis?.() || a.createdAt?.toMillis?.() || 0;
+      const timeB = b.updatedAt?.toMillis?.() || b.createdAt?.toMillis?.() || 0;
+      return timeB - timeA;
+    });
+
+    renderNotes();
+
+  }, (error) => {
+    console.error("Notes error:", error);
+    notesContainer.textContent =
+      "Imeshindikana kupakia notes. Angalia mtandao na Firebase Rules.";
+  });
+}
+
+function formatDate(note) {
+  const timestamp = note.updatedAt || note.createdAt;
+
+  if (!timestamp?.toDate) {
+    return "Tarehe haijapatikana";
+  }
+
+  return timestamp.toDate().toLocaleString("sw-TZ", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+// DISPLAY AND SEARCH NOTES
+function renderNotes() {
+  const term = searchInput.value.trim().toLowerCase();
+
+  const filtered = allNotes.filter((note) =>
+    (note.title || "").toLowerCase().includes(term) ||
+    (note.content || "").toLowerCase().includes(term)
+  );
+
+  notesContainer.replaceChildren();
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = term
+      ? "Hakuna note inayolingana na utafutaji wako."
+      : "Bado huna notes. Andika note yako ya kwanza kwenye ukurasa wa kushoto.";
+
+    notesContainer.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((note) => {
+    const card = document.createElement("article");
+    card.className = "note";
+
+    const heading = document.createElement("h3");
+    heading.textContent = note.title || "Bila kichwa";
+
+    const paragraph = document.createElement("p");
+    const fullContent = note.content || "";
+
+    paragraph.textContent = fullContent.length > 220
+      ? fullContent.slice(0, 220) + "…"
+      : fullContent;
+
+    const meta = document.createElement("div");
+    meta.className = "note-meta";
+    meta.textContent = "🕒 " + formatDate(note);
+
+    const actions = document.createElement("div");
+    actions.className = "note-actions";
+
+    // EDIT NOTE
+    const editButton = document.createElement("button");
+    editButton.className = "edit-note";
+    editButton.textContent = "✏️ Hariri";
+
+    editButton.addEventListener("click", () => {
+      titleInput.value = note.title || "";
+      contentInput.value = note.content || "";
+      saveBtn.dataset.editId = note.id;
+      saveBtn.textContent = "💾 Sasisha Note";
+      $("cancelEdit").hidden = false;
+
+      saveStatus.textContent =
+        "Unahariri note hii. Badilisha maandishi kisha bonyeza Sasisha Note.";
+
+      titleInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // DELETE NOTE
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-note";
+    deleteButton.textContent = "🗑 Futa";
+
+    deleteButton.addEventListener("click", async () => {
+      if (!confirm("Una uhakika unataka kufuta note hii?")) {
+        return;
+      }
+
+      deleteButton.disabled = true;
+
+      try {
+        await deleteDoc(doc(db, "notes", note.id));
+
+        if (saveBtn.dataset.editId === note.id) {
+          resetEditor();
+        }
+      } catch (error) {
+        alert("Imeshindikana kufuta: " + error.message);
+        deleteButton.disabled = false;
+      }
+    });
+
+    actions.append(editButton, deleteButton);
+    card.append(heading, paragraph, meta, actions);
+    notesContainer.appendChild(card);
+  });
+}
+
+searchInput.addEventListener("input", renderNotes);
+</script>
 </body>
 </html>
